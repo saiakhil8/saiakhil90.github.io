@@ -1,0 +1,40 @@
+# Copy into the app's repo as .github/workflows/site.yml, then fill in the four CHANGE ME lines.
+# It builds the site and pushes the files to the Pages repo that serves SUBDOMAIN.saiakhil.dev.
+# Needs (docs/SUBDOMAINS.md, step 4): secret SITE_DEPLOY_KEY, variable SITE_REPO.
+name: Deploy SUBDOMAIN.saiakhil.dev            # CHANGE ME
+on:
+  push:
+    branches: [main]                            # CHANGE ME: the branch the site comes from
+  workflow_dispatch:
+
+concurrency: { group: pages-site, cancel-in-progress: true }
+
+env:
+  DOMAIN: SUBDOMAIN.saiakhil.dev                # CHANGE ME
+  OUT: dist                                     # CHANGE ME: the build's output folder
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.SITE_REPO != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci && npm run build            # the app's build command
+      - name: Push to the Pages repo
+        env:
+          KEY: ${{ secrets.SITE_DEPLOY_KEY }}
+          REPO: ${{ vars.SITE_REPO }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 "git@github.com:$REPO.git" site
+          find site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r "$OUT"/. site/
+          echo "$DOMAIN" > site/CNAME
+          touch site/.nojekyll
+          printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
+          cd site && git add -A
+          git -c user.name="site deploy" -c user.email="actions@users.noreply.github.com" commit -m "Deploy ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}" || exit 0
+          git push origin HEAD

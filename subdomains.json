@@ -1,0 +1,23 @@
+{
+  "note": "Every *.saiakhil.dev except www. Add an entry when you add a subdomain (docs/SUBDOMAINS.md).",
+  "subdomains": [
+    {
+      "name": "questgame",
+      "url": "https://questgame.saiakhil.dev",
+      "what": "Life Quest: goals game website (same code as the Android app and Chrome extension)",
+      "pagesRepo": "saiakhil8/questgame",
+      "source": { "repo": "saiakhil8/life-quest", "branch": "google-drive", "workflow": ".github/workflows/site.yml", "build": "cd extension && npm run build:web (output extension/dist-web)" },
+      "access": "owner-only: data in the owner's Google Drive app-data folder; Google sign-in in Testing mode with only the owner as test user; ownerEmailSha256 gate",
+      "status": "workflow ready; Pages repo, DNS record and deploy key not created yet"
+    },
+    {
+      "name": "mycards",
+      "url": "https://mycards.saiakhil.dev",
+      "what": "My Cards: card earning rates (from My-Wallet---Offers)",
+      "host": "Google Cloud Run, not GitHub Pages (it needs a server for Gemini)",
+      "source": { "repo": "saiakhil8/My-Wallet---Offers", "branch": "card-earnings-page", "deploy": "mcp/scripts/deploy-cards.sh" },
+      "access": "owner-only: Google sign-in for one account plus the sync passphrase",
+      "status": "written, not deployed"
+    }
+  ]
+}
