@@ -1,7 +1,7 @@
 // Offline support for the loader page itself. The app (from Drive) is kept by loader.ts in
 // localStorage, so this only needs the few public files. Google's servers are never cached.
-const VERSION = "lq-loader-06caddad00456117c135a5944604a6b736540e63";
-const FILES = ["./", "index.html", "loader.js", "config.js", "manifest.webmanifest", "icons/128.png", "icons/192.png", "icons/512.png"];
+const VERSION = "lq-loader-1798425153574";
+const FILES = ["./", "index.html", "privacy.html", "loader.js", "config.js", "manifest.webmanifest", "icons/128.png", "icons/192.png", "icons/512.png"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) =>

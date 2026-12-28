@@ -15,12 +15,15 @@
     .lq-loader { max-width: 28rem; margin: 18vh auto 0; padding: 0 1.5rem; text-align: center; }
     .lq-big { font-size: 3rem; }
     .lq-loader p { color: #44483d; line-height: 1.5; }
+    .lq-foot { position: fixed; bottom: 1rem; left: 0; right: 0; text-align: center; font-size: .85rem; }
+    .lq-foot a { color: inherit; opacity: .7; }
     .lq-loader button { font: inherit; font-weight: 500; border: 0; border-radius: 999px; padding: .7rem 1.5rem; background: #4c662b; color: #fff; cursor: pointer; }
     @media (prefers-color-scheme: dark) { body { background: #12140e; color: #e2e3d8; } .lq-loader p { color: #c5c8ba; } .lq-loader button { background: #b1d18a; color: #1f3701; } }
   </style>
 </head>
 <body>
   <div id="app"><p style="padding:2rem">Loading…</p></div>
+  <p class="lq-foot"><a href="privacy.html">Privacy policy</a></p>
   <script src="config.js"></script>
   <script src="loader.js"></script>
 </body>
