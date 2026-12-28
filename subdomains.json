@@ -1,23 +1,36 @@
 {
-  "note": "Every *.saiakhil.dev except www. Add an entry when you add a subdomain (docs/SUBDOMAINS.md).",
+  "note": "Every owner-only app on saiakhil.dev: at a path (folder in this repo, Drive loader) or a subdomain. Add an entry when you add one (docs/SUBDOMAINS.md).",
   "subdomains": [
-    {
-      "name": "questgame",
-      "url": "https://questgame.saiakhil.dev",
-      "what": "Life Quest: goals game website (same code as the Android app and Chrome extension)",
-      "pagesRepo": "saiakhil8/questgame",
-      "source": { "repo": "saiakhil8/life-quest", "branch": "google-drive", "workflow": ".github/workflows/site.yml", "build": "cd extension && npm run build:web (output extension/dist-web)" },
-      "access": "owner-only: data in the owner's Google Drive app-data folder; Google sign-in in Testing mode with only the owner as test user; ownerEmailSha256 gate",
-      "status": "workflow ready; Pages repo, DNS record and deploy key not created yet"
-    },
     {
       "name": "mycards",
       "url": "https://mycards.saiakhil.dev",
       "what": "My Cards: card earning rates (from My-Wallet---Offers)",
       "host": "Google Cloud Run, not GitHub Pages (it needs a server for Gemini)",
-      "source": { "repo": "saiakhil8/My-Wallet---Offers", "branch": "card-earnings-page", "deploy": "mcp/scripts/deploy-cards.sh" },
+      "source": {
+        "repo": "saiakhil8/My-Wallet---Offers",
+        "branch": "card-earnings-page",
+        "deploy": "mcp/scripts/deploy-cards.sh"
+      },
       "access": "owner-only: Google sign-in for one account plus the sync passphrase",
       "status": "written, not deployed"
+    }
+  ],
+  "paths": [
+    {
+      "name": "questgame",
+      "url": "https://www.saiakhil.dev/questgame/",
+      "what": "Life Quest: goals game website (same code as the Android app and Chrome extension)",
+      "folder": "questgame/ (the Drive loader only; no app code)",
+      "source": {
+        "repo": "saiakhil8/life-quest",
+        "branch": "google-drive",
+        "workflow": ".github/workflows/site.yml",
+        "loader": "extension/src/loader",
+        "app": "npm run build:web -> extension/dist-web/site-bundle.json, uploaded to the owner's Drive app-data folder as life-quest-site.json",
+        "guide": "docs/SITE.md"
+      },
+      "access": "owner-only: the app and data are in the owner's Drive app-data folder; other accounts find nothing; optional ownerEmailSha256",
+      "status": "loader ready on branch agents-subdomains; needs the owner's Google Web client, saved sign-in secrets, and a merge to master"
     }
   ]
 }
