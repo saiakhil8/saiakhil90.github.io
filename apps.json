@@ -31,6 +31,21 @@
       },
       "access": "owner-only: the app and data are in the owner's Drive app-data folder; other accounts find nothing; optional ownerEmailSha256",
       "status": "live Dec 29, 2026; app uploads to Drive on each push to google-drive. Consent screen still Testing (token lasts 7 days) until Branding is published."
+    },
+    {
+      "name": "mywallet",
+      "url": "https://www.saiakhil.dev/mywallet/",
+      "what": "My Wallet: cards, offers, points and matches (the extension's My Wallet page, from My-Wallet---Offers)",
+      "folder": "mywallet/ (the Drive loader only; no app code)",
+      "source": {
+        "repo": "saiakhil8/My-Wallet---Offers",
+        "branch": "bank-structure",
+        "workflow": ".github/workflows/publish-site.yml",
+        "app": "npm run build:web in extension/ -> extension/dist-web/site-bundle.json, uploaded to the owner's Drive app-data folder as mywallet-site.json",
+        "guide": "extension/src/web/README.md"
+      },
+      "access": "owner-only: the app is in the owner's Drive app-data folder; the data comes from the owner's Firebase sync, encrypted with the sync passphrase; optional ownerEmailSha256",
+      "status": "loader written on branch mywallet; web build in My-Wallet---Offers PR 3 (branch web-version); needs the Google client, Firebase settings, secrets, and the owner's yes to go on master"
     }
   ]
 }
