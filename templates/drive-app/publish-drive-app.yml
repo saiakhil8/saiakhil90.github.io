@@ -1,0 +1,50 @@
+name: Publish to saiakhil.dev
+# Copy into the app repo as .github/workflows/publish-site.yml, and copy scripts/upload-to-drive.mjs next to it
+# (e.g. scripts/upload-to-drive.mjs). Guide: docs/SUBDOMAINS.md in saiakhil8/saiakhil90.github.io.
+#   1. builds the app's web version and packs it as one JSON file { version, builtAt, js, css }
+#   2. uploads it to the owner's Drive app-data folder as <NAME>-site.json
+#   3. optionally syncs the loader folder into the saiakhil.dev repo
+# Until the secrets exist it builds, skips the upload with a notice and stays green.
+#   variable GOOGLE_WEB_CLIENT_ID        Web application OAuth client (the app's Google Cloud project)
+#   secret   GOOGLE_WEB_CLIENT_SECRET    that client's secret
+#   secret   GOOGLE_DRIVE_REFRESH_TOKEN  saved sign-in as the owner, scope drive.appdata
+#   variable SITE_REPO + secret SITE_DEPLOY_KEY   optional: keep <NAME>/ in the saiakhil.dev repo in sync
+on:
+  push:
+    branches: [main]            # TODO: the branch the site comes from
+  workflow_dispatch:
+
+env:
+  NAME: myapp                   # TODO: folder name, saiakhil.dev/<NAME>/
+  APP_DIR: .                    # TODO: folder with package.json
+  BUILD: npm run build:web      # TODO: command that writes BUNDLE
+  BUNDLE: dist-web/site-bundle.json
+
+concurrency: { group: publish-site, cancel-in-progress: true }
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Build and pack
+        working-directory: ${{ env.APP_DIR }}
+        env: { SITE_VERSION: "${{ github.sha }}" }
+        run: |
+          npm ci
+          $BUILD
+          node -e 'const v=JSON.parse(require("fs").readFileSync(process.env.BUNDLE,"utf8")); if(!v.version||!v.js) throw new Error("bundle needs version and js")'
+      - name: Upload the app to your Drive
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_WEB_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$GOOGLE_REFRESH_TOKEN" ] || [ -z "$GOOGLE_CLIENT_SECRET" ] || [ -z "$GOOGLE_CLIENT_ID" ]; then
+            echo "::notice::Skipped the Drive upload: set GOOGLE_WEB_CLIENT_ID, GOOGLE_WEB_CLIENT_SECRET and GOOGLE_DRIVE_REFRESH_TOKEN."
+            exit 0
+          fi
+          node "$GITHUB_WORKSPACE/scripts/upload-to-drive.mjs" "$BUNDLE" "$NAME-site.json"
