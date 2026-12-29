@@ -45,7 +45,7 @@
         "guide": "extension/src/web/README.md"
       },
       "access": "owner-only: the app is in the owner's Drive app-data folder; the data comes from the owner's Firebase sync, encrypted with the sync passphrase; optional ownerEmailSha256",
-      "status": "loader written on branch mywallet; web build in My-Wallet---Offers PR 3 (branch web-version); needs the Google client, Firebase settings, secrets, and the owner's yes to go on master"
+      "status": "live Dec 29, 2026 (sign-in page on master); app uploads to Drive on each push to bank-structure. Web client is in Google Cloud project 1071911176439, so Firebase must accept it (safelist or same project) for sync to work."
     }
   ]
 }
