@@ -13,7 +13,7 @@ branch (see `CNAME`). It is a static template: `index.html`, `assets/`, `portfol
    repo holding only a sign-in page; the app itself is fetched from the owner's Google Drive after sign-in, so
    no app code is public. A **subdomain** (`<name>.saiakhil.dev`) needs its own Pages repo, because GitHub Pages
    serves one custom domain per repository. Both are in [docs/SUBDOMAINS.md](docs/SUBDOMAINS.md); every app is
-   listed in [subdomains.json](subdomains.json).
+   listed in [apps.json](apps.json).
 4. **App folders are written by workflows.** A folder like `questgame/` is built in the app's own repo and synced
    here; don't edit it by hand. Pushing a new folder to `master` publishes it, so do that only when the owner asks.
 5. **No secrets or personal data here.** This repo is public. Deploy keys go in the source repo's Actions
@@ -25,7 +25,7 @@ branch (see `CNAME`). It is a static template: `index.html`, `assets/`, `portfol
 
 | Task | Read |
 | --- | --- |
-| Add an owner-only app at a path (e.g. saiakhil.dev/questgame) | [docs/SUBDOMAINS.md#a-path-with-a-drive-loader-preferred](docs/SUBDOMAINS.md#a-path-with-a-drive-loader-preferred) |
+| Add an owner-only app at a path (e.g. saiakhil.dev/questgame) | [docs/SUBDOMAINS.md#adding-another-app](docs/SUBDOMAINS.md#adding-another-app); start with `node scripts/new-app.mjs <name> --title "..."` (kit: `templates/drive-app/`) |
 | Add a subdomain (e.g. name.saiakhil.dev) | [docs/SUBDOMAINS.md#a-subdomain](docs/SUBDOMAINS.md#a-subdomain) |
 | Something doesn't load | [docs/SUBDOMAINS.md#debugging](docs/SUBDOMAINS.md#debugging) |
 | Edit the main site | `index.html` on `master`, only on request |

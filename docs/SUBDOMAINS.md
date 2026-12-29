@@ -24,28 +24,43 @@ How it keeps the app private: the loader page signs in with Google (scope `drive
 app from that account's hidden app-data folder, which only the app's Google Cloud project can open. Anyone else
 who signs in has no such file and gets nothing. The last app run is cached on the device, so it opens offline.
 
-Worked example, to copy: `saiakhil8/life-quest`, branch `google-drive`: `extension/src/loader/` (page, script,
-service worker), `extension/scripts/upload-site.mjs`, `extension/scripts/drive-sign-in.mjs`,
-`.github/workflows/site.yml`, and its guide `docs/SITE.md` (set-up steps and debugging).
+The kit is in [templates/drive-app/](../templates/drive-app): a generic loader page (plain JS, no build step), the
+upload and sign-in scripts, and a workflow to copy into the app repo. Life Quest (`questgame/`) is the worked example;
+its own copy lives in `saiakhil8/life-quest` (`extension/src/loader/`, `docs/SITE.md`).
 
-Steps, marked **(agent)** or **(owner)**:
+### What the app repo must provide (the contract)
 
-1. **(agent) Build the app to static files and pack it** as one JSON file `{ version, builtAt, js, css }`
-   (Life Quest: `npm run build:web` → `dist-web/site-bundle.json`). One script bundle and one stylesheet; no other
-   files it fetches at runtime from the site.
-2. **(agent) Copy the loader** and rename its constants: the Drive file name (`<name>-site.json`), the cache key,
-   the title. Keep its rules: no app code in it, `noindex`, run the cached copy only when the network fails.
-3. **(agent) Add the workflow** to the app repo: test, build, upload to Drive (skip with a notice while the
-   secrets are missing, so it stays green), and optionally sync `dist-loader/` into this repo's `<name>/` folder.
-4. **(owner) Google Cloud** (same project as the app): a Web application OAuth client with JavaScript origin
-   `https://www.saiakhil.dev` and redirect URI `http://localhost:8765`; consent screen **In production** (only
-   non-sensitive scopes, no review; Testing would expire the saved sign-in every 7 days).
-5. **(owner) Saved sign-in:** run the app's `drive-sign-in` script on their computer and store the refresh token and
-   client secret as Actions secrets in the app repo; the client ID as an Actions variable.
-6. **(owner) Publish the folder:** merge the `<name>/` folder into `master` here (an agent prepares it on a branch).
-   Optional auto-sync: a deploy key with write access on this repo, private half as secret `SITE_DEPLOY_KEY` in the
-   app repo, variable `SITE_REPO` = `saiakhil8/saiakhil90.github.io`.
-7. **(agent) Register it** in [subdomains.json](../subdomains.json) under `paths`. Don't link it from the main site.
+- A **web build** of the app: plain browser code with no extension or server APIs, that mounts into
+  `<div id="app">`. Pack it as one JSON file: `{ "version": "<commit id>", "builtAt": "<ISO time>", "js": "<one script>", "css": "<one stylesheet>" }`.
+  Everything else (icons, fonts) inline or from a public CDN.
+- Settings come from `window.DRIVE_APP` (the folder's `config.js`): `googleClientId`, `storagePrefix`, `name`.
+- To skip a second Google popup, the app can reuse the loader's token: `sessionStorage["<storagePrefix>.token"]`
+  = `{ "token": "...", "expiresAt": <ms> }` with scopes `drive.appdata` and `userinfo.email`.
+- Browser storage keys must start with `<storagePrefix>.`: every app on www.saiakhil.dev shares one origin.
+
+### Adding another app
+
+Mark each step **(agent)** or **(owner)**. Agents prepare; the owner clicks.
+
+1. **(agent) In the app repo:** add the web build and pack step above; copy `templates/drive-app/publish-drive-app.yml`
+   to `.github/workflows/publish-site.yml` and `templates/drive-app/scripts/upload-to-drive.mjs` to `scripts/`; fill the
+   `TODO`s (`NAME`, branch, build command, bundle path).
+2. **(agent) In this repo, on a branch:** `node scripts/new-app.mjs <name> --title "<Title>" --source saiakhil8/<repo> --stores "<what it keeps>"`.
+   It writes `<name>/` (loader, config, privacy policy) and adds the app to [apps.json](../apps.json). Read the privacy
+   page and make it true for that app.
+3. **(owner) Google Cloud**, in the app's own project (its Drive data lives in that project's app-data folder):
+   Drive API on; Data Access with `drive.appdata` and `userinfo.email`; a **Web application** client with origin
+   `https://www.saiakhil.dev` and redirect URIs `http://localhost:8765` and `https://developers.google.com/oauthplayground`;
+   Branding with home page `https://www.saiakhil.dev/<name>/` and privacy policy `https://www.saiakhil.dev/<name>/privacy.html`;
+   Audience: add yourself as a test user, then **Publish app** once those two pages are live (Testing expires the token in 7 days).
+4. **(owner) Drive token:** OAuth Playground, gear > **Use your own OAuth credentials** (the client from step 3) >
+   Step 1 scope `https://www.googleapis.com/auth/drive.appdata` > Step 2 > copy the **Refresh token** (starts `1//`).
+   Or run `templates/drive-app/scripts/drive-sign-in.mjs` on a computer.
+5. **(owner) GitHub, app repo** > Settings > Secrets and variables > Actions: variable `GOOGLE_WEB_CLIENT_ID`,
+   secrets `GOOGLE_WEB_CLIENT_SECRET` and `GOOGLE_DRIVE_REFRESH_TOKEN`. Then Actions > Publish to saiakhil.dev >
+   Run workflow; the upload step should say "Uploaded version …".
+6. **(agent, after the owner's yes) Go live:** put `googleClientId` in `<name>/config.js` and copy only the `<name>/`
+   folder onto `master` (`git checkout <branch> -- <name>`), so nothing else on the main site changes.
 
 Things to know:
 - The path shares the `www.saiakhil.dev` origin with the main site and every other path, so they share browser
@@ -89,7 +104,7 @@ Mark each step **(agent)** or **(owner)**. Agents prepare; the owner clicks.
 6. **(owner) Run the workflow** (Actions > the deploy workflow > Run workflow). Then Pages repo > Settings > Pages:
    custom domain should read `<name>.saiakhil.dev` (from the CNAME file); tick **Enforce HTTPS** when offered
    (the certificate can take up to an hour).
-7. **(agent) Register it** in [subdomains.json](../subdomains.json). Don't link private subdomains from the public
+7. **(agent) Register it** in [apps.json](../apps.json). Don't link private subdomains from the public
    main site.
 
 ## Access: owner only
@@ -106,7 +121,7 @@ GitHub Pages has no login: anyone with the address can download the files. So "o
 | Page itself hidden (optional) | Others can't even load the files. | Put **Cloudflare Access** (free for one user) in front: move saiakhil.dev's DNS to Cloudflare, proxy the subdomain, add an Access application allowing only the owner's email. Pages keeps serving behind it. |
 
 An app that needs a server-side secret (an API key) can't be a Pages site: host it elsewhere (e.g. Cloud Run,
-like mycards) and still register it in `subdomains.json`.
+like mycards) and still register it in `apps.json`.
 
 ## Debugging
 

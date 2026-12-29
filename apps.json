@@ -1,5 +1,5 @@
 {
-  "note": "Every owner-only app on saiakhil.dev: at a path (folder in this repo, Drive loader) or a subdomain. Add an entry when you add one (docs/SUBDOMAINS.md).",
+  "note": "Every owner-only app on saiakhil.dev: at a path (folder in this repo, Drive loader; add with scripts/new-app.mjs) or a subdomain. docs/SUBDOMAINS.md.",
   "subdomains": [
     {
       "name": "mycards",
@@ -30,7 +30,7 @@
         "guide": "docs/SITE.md"
       },
       "access": "owner-only: the app and data are in the owner's Drive app-data folder; other accounts find nothing; optional ownerEmailSha256",
-      "status": "loader ready on branch agents-subdomains; needs the owner's Google Web client, saved sign-in secrets, and a merge to master"
+      "status": "live Dec 29, 2026; app uploads to Drive on each push to google-drive. Consent screen still Testing (token lasts 7 days) until Branding is published."
     }
   ]
 }
