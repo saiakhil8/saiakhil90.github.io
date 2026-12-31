@@ -46,6 +46,19 @@
       },
       "access": "owner-only: the app is in the owner's Drive app-data folder; the data comes from the owner's Firebase sync, encrypted with the sync passphrase; optional ownerEmailSha256",
       "status": "live Dec 29, 2026 (sign-in page on master); app uploads to Drive on each push to bank-structure. Web client is in Google Cloud project 1071911176439, so Firebase must accept it (safelist or same project) for sync to work."
+    },
+    {
+      "name": "tax",
+      "url": "https://www.saiakhil.dev/tax/",
+      "what": "Tax",
+      "folder": "tax/ (the Drive loader only; no app code)",
+      "source": {
+        "repo": "saiakhil8/tax-engine",
+        "workflow": ".github/workflows/publish-site.yml",
+        "driveFile": "tax-site.json"
+      },
+      "access": "owner-only: the app and data are in the owner's Drive app-data folder",
+      "status": "loader written with the shared Google client; needs tax-engine's Actions secrets, a first upload, and a merge of tax/ to master"
     }
   ]
 }
